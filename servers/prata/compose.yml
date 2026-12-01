@@ -1,0 +1,24 @@
+name: prata
+
+networks:
+  dnet:
+    external: true
+
+services:
+  prata:
+    image: ghcr.io/henriquepw/prata:latest
+    container_name: prata
+    restart: unless-stopped
+    networks:
+      - dnet
+    volumes:
+      - ${APPS_DIR}/prata:/data
+    env_file:
+      - ../../.env
+    labels:
+      glance.hide: false
+      glance.id: prata
+      glance.name: Prata
+      glance.icon: mdi:cash
+      glance.url: https://prata.henrique.pw
+      glance.description: Personal finance

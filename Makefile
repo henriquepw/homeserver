@@ -53,6 +53,10 @@ update: network
 	@$(DC) -f $(NGINX) pull
 	@$(DC) -f $(NGINX) up -d
 
+.PHONY: nginx-reload
+nginx-reload:
+	@$(DC) -f $(NGINX) exec nginx sh -c 'nginx -t && nginx -s reload'
+
 # --- Wildcard cert (acme.sh + Cloudflare DNS-01) ---
 # Idempotent and deliberately not a dependency of `up`: issuing hits the
 # Cloudflare API. On a fresh machine: `make certs && make up`. Needs CF_Token.
