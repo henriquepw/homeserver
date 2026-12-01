@@ -8,7 +8,7 @@ services:
   # Postgres only runs initdb.d on an empty data dir, so regenerating the schema on every up is harmless.
   initdb:
     container_name: guacamole-initdb
-    image: guacamole/guacamole:latest
+    image: guacamole/guacamole:1.6.0
     user: root
     labels:
       glance.hide: true
@@ -39,7 +39,7 @@ services:
 
   guacd:
     container_name: guacd
-    image: guacamole/guacd:latest
+    image: guacamole/guacd:1.6.0
     restart: unless-stopped
     labels:
       glance.hide: true
@@ -51,7 +51,7 @@ services:
   # Reaches the Mac's Screen Sharing at host.docker.internal:5900, set in the connection UI.
   guacamole:
     container_name: guacamole
-    image: guacamole/guacamole:latest
+    image: guacamole/guacamole:1.6.0
     restart: unless-stopped
     networks:
       - default
