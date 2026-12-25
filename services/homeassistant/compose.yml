@@ -1,0 +1,29 @@
+name: homeassistant
+
+networks:
+  dnet:
+    external: true
+
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    networks:
+      - default
+      - dnet
+    ports:
+      - "8123:8123"
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${APPS_DIR}/homeassistant/config:/config
+      - ./configuration.yaml:/config/configuration.yaml:ro
+    labels:
+      glance.hide: false
+      glance.id: homeassistant
+      glance.name: Home Assistant
+      glance.icon: si:homeassistant
+      glance.url: https://ha.henrique.pw
+      glance.description: Home automation

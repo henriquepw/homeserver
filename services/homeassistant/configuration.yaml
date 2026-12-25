@@ -1,0 +1,9 @@
+default_config:
+
+homeassistant:
+  external_url: https://ha.henrique.pw
+
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 192.168.164.0/24
