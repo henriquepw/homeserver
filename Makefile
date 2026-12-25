@@ -2,7 +2,7 @@
 
 ENV_FILE = .env
 DC       = docker compose --env-file $(ENV_FILE)
-NGINX    = servers/nginx/compose.yml
+NGINX    = services/nginx/compose.yml
 
 # Reads one var out of .env. Targeted on purpose: `include .env` would let make
 # interpret $ and # inside secrets.
@@ -23,33 +23,33 @@ network:
 # from the resolver + variable proxy_pass in nginx.conf.
 .PHONY: up
 up: network
-	@for dir in servers/*; do \
-		[ "$$dir" = "servers/nginx" ] && continue; \
+	@for dir in services/*; do \
+		[ "$$dir" = "services/nginx" ] && continue; \
 		echo ">>> Starting $$dir"; \
 		$(DC) -f "$${dir}/compose.yml" up -d; \
 	done
-	@echo ">>> Starting servers/nginx"
+	@echo ">>> Starting services/nginx"
 	@$(DC) -f $(NGINX) up -d
 
 .PHONY: down
 down:
-	@echo ">>> Stopping servers/nginx"
+	@echo ">>> Stopping services/nginx"
 	@$(DC) -f $(NGINX) down --remove-orphans
-	@for dir in servers/*; do \
-		[ "$$dir" = "servers/nginx" ] && continue; \
+	@for dir in services/*; do \
+		[ "$$dir" = "services/nginx" ] && continue; \
 		echo ">>> Stopping $$dir"; \
 		$(DC) -f "$${dir}/compose.yml" down --remove-orphans; \
 	done
 
 .PHONY: update
 update: network
-	@for dir in servers/*; do \
-		[ "$$dir" = "servers/nginx" ] && continue; \
+	@for dir in services/*; do \
+		[ "$$dir" = "services/nginx" ] && continue; \
 		echo ">>> Updating $$dir"; \
 		$(DC) -f "$${dir}/compose.yml" pull; \
 		$(DC) -f "$${dir}/compose.yml" up -d; \
 	done
-	@echo ">>> Updating servers/nginx"
+	@echo ">>> Updating services/nginx"
 	@$(DC) -f $(NGINX) pull
 	@$(DC) -f $(NGINX) up -d
 
@@ -97,7 +97,7 @@ certs-info:
 		-noout -subject -ext subjectAltName -dates
 
 # --- FileFlows native node (macOS, VideoToolbox HW encode) ---
-# The FileFlows *server* runs in Docker (servers/media). This node runs natively
+# The FileFlows *server* runs in Docker (services/media). This node runs natively
 # on macOS so it can use VideoToolbox hardware encoding, which Docker/Linux can't
 # reach. It's installed from the official Homebrew tap, which pulls in dotnet@10 and
 # registers a launchd service via `brew services` (runs as your user, RunAtLoad +
