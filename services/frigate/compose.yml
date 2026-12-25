@@ -1,0 +1,50 @@
+name: frigate
+
+networks:
+  dnet:
+    external: true
+
+services:
+  frigate:
+    container_name: frigate
+    image: ghcr.io/blakeblackshear/frigate:stable
+    restart: unless-stopped
+    shm_size: "512mb"
+    ports:
+      - "8555:8555/tcp"
+      - "8555:8555/udp"
+    environment:
+      - GO2RTC_ALLOW_ARBITRARY_EXEC=true
+      - FRIGATE_CAM_USER=${FRIGATE_CAM_USER}
+      - FRIGATE_CAM_PASSWORD=${FRIGATE_CAM_PASSWORD}
+    networks:
+      - default
+      - dnet
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${APPS_DIR}/frigate/config:/config
+      - ${MEDIA_DIR_2}/frigate:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    labels:
+      glance.hide: false
+      glance.id: frigate
+      glance.name: Frigate
+      glance.icon: si:frigate
+      glance.url: https://camera.henrique.pw
+      glance.description: NVR and object detection
+
+  meal-recording-scheduler:
+    container_name: frigate-meal-recording-scheduler
+    image: python:3.13-slim
+    restart: unless-stopped
+    depends_on:
+      - frigate
+    environment:
+      - TZ=America/Fortaleza
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./meal_recording_scheduler.py:/app/scheduler.py:ro
+    command: ["python", "-u", "/app/scheduler.py"]
