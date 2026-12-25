@@ -46,8 +46,8 @@ update: network
 	@for dir in services/*; do \
 		[ "$$dir" = "services/nginx" ] && continue; \
 		echo ">>> Updating $$dir"; \
-		$(DC) -f "$${dir}/compose.yml" pull; \
-		$(DC) -f "$${dir}/compose.yml" up -d; \
+		$(DC) -f "$${dir}/compose.yml" pull --ignore-buildable; \
+		$(DC) -f "$${dir}/compose.yml" up -d --build; \
 	done
 	@echo ">>> Updating services/nginx"
 	@$(DC) -f $(NGINX) pull

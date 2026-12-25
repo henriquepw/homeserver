@@ -1,0 +1,23 @@
+name: dieta
+
+networks:
+  dnet:
+    external: true
+
+services:
+  dieta:
+    build: ../../../gym
+    image: gym:local
+    container_name: dieta
+    restart: unless-stopped
+    networks:
+      - dnet
+    volumes:
+      - ${APPS_DIR}/dieta:/data
+    labels:
+      glance.hide: false
+      glance.id: dieta
+      glance.name: Dieta
+      glance.icon: mdi:food-apple
+      glance.url: https://dieta.henrique.pw
+      glance.description: Diet tracker
