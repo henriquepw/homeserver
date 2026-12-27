@@ -7,20 +7,18 @@ networks:
 services:
   heaper:
     image: ghcr.io/janlunge/heaper:latest
-    platform: linux/amd64
     container_name: heaper
     restart: unless-stopped
     mem_limit: 4g
     memswap_limit: 4g
     networks:
       - dnet
-    env_file:
-      - ../../.env
     environment:
       HOSTNAME: heaper.henrique.pw
       POSTGRES_USER: heaper
       POSTGRES_PASSWORD: ${HEAPER_POSTGRES_PASSWORD}
       POSTGRES_DB: heaper
+      DB_PASS: ${HEAPER_POSTGRES_PASSWORD}
       ENABLE_INTERNAL_POSTGRES: "true"
     volumes:
       - ${APPS_DIR}/heaper/postgres:/var/lib/postgresql/data
