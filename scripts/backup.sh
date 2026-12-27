@@ -39,7 +39,7 @@ sqlite() {
 # Raw database folders are covered by the dumps.
 apps() {
   local skip=(immich xcode android llm tdarr tdarr-node cloudreve nginx-proxy-manager adguard logs
-    "${SQLITE_APPS[@]}" '*/postgres' nextcloud jellyfin/cache heaper/thumbnails)
+    "${SQLITE_APPS[@]}" '*/postgres*' nextcloud jellyfin/cache heaper/thumbnails)
   restic backup -q "${skip[@]/#/--exclude=$APPS/}" "$APPS" .env || failed=1
 }
 
