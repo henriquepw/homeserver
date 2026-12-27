@@ -30,7 +30,7 @@ services:
 
   redis:
     container_name: nextcloud-redis
-    image: redis:7-alpine
+    image: valkey/valkey:9-alpine
     restart: unless-stopped
     labels:
       glance.hide: true

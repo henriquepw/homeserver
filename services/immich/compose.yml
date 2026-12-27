@@ -61,9 +61,9 @@ services:
 
   redis:
     container_name: redis
-    image: docker.io/valkey/valkey:8-bookworm@sha256:fec42f399876eb6faf9e008570597741c87ff7662a54185593e74b09ce83d177
+    image: valkey/valkey:9-alpine
     healthcheck:
-      test: redis-cli ping || exit 1
+      test: valkey-cli ping || exit 1
     restart: always
     labels:
       glance.hide: false
