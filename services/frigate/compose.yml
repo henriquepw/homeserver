@@ -4,9 +4,11 @@ networks:
   dnet:
     external: true
 
+# Behind a profile so `make up` and `make update` leave it off; see `make cameras-on`.
 services:
   frigate:
     container_name: frigate
+    profiles: [cameras]
     image: ghcr.io/blakeblackshear/frigate:stable
     restart: unless-stopped
     shm_size: "512mb"
@@ -38,6 +40,7 @@ services:
 
   meal-recording-scheduler:
     container_name: frigate-meal-recording-scheduler
+    profiles: [cameras]
     image: python:3.13-slim
     restart: unless-stopped
     depends_on:

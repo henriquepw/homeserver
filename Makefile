@@ -38,7 +38,7 @@ down:
 	@for dir in services/*; do \
 		[ "$$dir" = "services/nginx" ] && continue; \
 		echo ">>> Stopping $$dir"; \
-		$(DC) -f "$${dir}/compose.yml" down --remove-orphans; \
+		$(DC) --profile "*" -f "$${dir}/compose.yml" down --remove-orphans; \
 	done
 
 .PHONY: update
@@ -46,12 +46,24 @@ update: network
 	@for dir in services/*; do \
 		[ "$$dir" = "services/nginx" ] && continue; \
 		echo ">>> Updating $$dir"; \
-		$(DC) -f "$${dir}/compose.yml" pull --ignore-buildable; \
+		$(DC) --profile "*" -f "$${dir}/compose.yml" pull --ignore-buildable; \
 		$(DC) -f "$${dir}/compose.yml" up -d --build; \
 	done
 	@echo ">>> Updating services/nginx"
 	@$(DC) -f $(NGINX) pull
 	@$(DC) -f $(NGINX) up -d
+
+.PHONY: cameras-on
+cameras-on: network
+	@$(DC) --profile cameras -f services/frigate/compose.yml up -d
+
+.PHONY: cameras-off
+cameras-off:
+	@$(DC) --profile cameras -f services/frigate/compose.yml stop
+
+.PHONY: backup
+backup:
+	@scripts/backup.sh
 
 .PHONY: nginx-reload
 nginx-reload:
