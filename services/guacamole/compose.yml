@@ -18,7 +18,7 @@ services:
 
   postgres:
     container_name: guacamole-postgres
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     depends_on:
       initdb:
@@ -35,7 +35,7 @@ services:
       POSTGRES_DB: ${GUACAMOLE_DB_NAME}
     volumes:
       - ${APPS_DIR}/guacamole/init:/docker-entrypoint-initdb.d:ro
-      - ${APPS_DIR}/guacamole/postgres:/var/lib/postgresql/data
+      - ${APPS_DIR}/guacamole/postgres:/var/lib/postgresql
 
   guacd:
     container_name: guacd
