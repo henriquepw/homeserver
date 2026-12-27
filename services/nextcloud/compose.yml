@@ -7,7 +7,7 @@ networks:
 services:
   db:
     container_name: nextcloud-db
-    image: mariadb:11.4
+    image: mariadb:12.3
     restart: unless-stopped
     command:
       - --transaction-isolation=READ-COMMITTED
@@ -20,6 +20,7 @@ services:
       glance.parent: nextcloud
       glance.description: MariaDB database
     environment:
+      MARIADB_AUTO_UPGRADE: "1"
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-nextcloud}
       MYSQL_USER: ${MYSQL_USER:-nextcloud}
