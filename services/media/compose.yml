@@ -4,6 +4,11 @@ networks:
   dnet:
     external: true
 
+x-env: &env
+  PUID: ${PUID}
+  PGID: ${PGID}
+  TZ: ${TZ}
+
 services:
   qbittorrent:
     container_name: qbittorrent
@@ -20,23 +25,15 @@ services:
       glance.url: https://torrent.henrique.pw
       glance.description: BitTorrent client
     environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-      - WEBUI_PORT=8080
-      - TORRENTING_PORT=62609
+      <<: *env
+      WEBUI_PORT: "8080"
+      TORRENTING_PORT: "62609"
     volumes:
       - ${APPS_DIR}/qbittorrent/config:/config
       - ${MEDIA_DIR}:/data
     ports:
       # Stays published: torrenting port, must be reachable directly.
       - "62609:62609"
-    healthcheck:
-      test: ping -c 1 www.google.com || exit 1
-      interval: 60s
-      retries: 3
-      start_period: 20s
-      timeout: 10s
 
   prowlarr:
     container_name: prowlarr
@@ -54,10 +51,7 @@ services:
       glance.description: Indexer manager
     depends_on:
       - flaresolverr
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
+    environment: *env
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ${APPS_DIR}/prowlarr/config:/config
@@ -99,10 +93,7 @@ services:
       glance.description: Movies automation
     depends_on:
       - qbittorrent
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
+    environment: *env
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ${APPS_DIR}/radarr/config:/config
@@ -124,10 +115,7 @@ services:
       glance.description: TV automation
     depends_on:
       - qbittorrent
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
+    environment: *env
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ${APPS_DIR}/sonarr/config:/config
@@ -151,10 +139,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - ${APPS_DIR}/lidarr:/config
       - ${MEDIA_DIR}:/data
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
+    environment: *env
 
   bazarr:
     container_name: bazarr
@@ -168,15 +153,12 @@ services:
       glance.id: bazarr
       glance.name: Bazarr
       glance.icon: si:bazarr
-      glance.url: https://bazarr.henrique.pw
+      glance.url: https://legendas.henrique.pw
       glance.description: Subtitle manager
     depends_on:
       - radarr
       - sonarr
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
+    environment: *env
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ${APPS_DIR}/bazarr/config:/config
@@ -196,10 +178,8 @@ services:
       glance.url: https://tvv.henrique.pw
       glance.description: Media requests
     environment:
-      - LOG_LEVEL=debug
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
+      <<: *env
+      LOG_LEVEL: "info"
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/status || exit 1
       start_period: 20s
@@ -224,10 +204,7 @@ services:
       glance.icon: si:jackett
       glance.url: https://jackett.henrique.pw
       glance.description: Indexer manager
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
+    environment: *env
     volumes:
       - ${APPS_DIR}/jackett/config:/config
 
@@ -245,10 +222,7 @@ services:
       glance.icon: si:nzbget
       glance.url: https://nzbget.henrique.pw
       glance.description: Usenet downloader
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
+    environment: *env
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ${APPS_DIR}/nzbget:/config
@@ -263,10 +237,7 @@ services:
     networks:
       - default
       - dnet
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
+    environment: *env
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ${APPS_DIR}/fileflows/data:/app/Data
@@ -283,7 +254,7 @@ services:
       glance.id: fileflows
       glance.name: FileFlows
       glance.icon: si:fileflows
-      glance.url: https://fileflows.henrique.pw
+      glance.url: https://flows.henrique.pw
       glance.description: Media transcoding
 
   navidrome:
@@ -294,11 +265,9 @@ services:
       - default
       - dnet
     environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-      - ND_SCANSCHEDULE=1h
-      - ND_LOGLEVEL=info
+      <<: *env
+      ND_SCANSCHEDULE: "1h"
+      ND_LOGLEVEL: "info"
     volumes:
       - ${APPS_DIR}/navidrome:/data
       - ${MEDIA_DIR}/musics:/music:ro
