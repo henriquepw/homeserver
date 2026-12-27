@@ -190,24 +190,6 @@ services:
     volumes:
       - ${APPS_DIR}/seerr:/app/config
 
-  jackett:
-    container_name: jackett
-    image: ghcr.io/linuxserver/jackett:latest
-    restart: unless-stopped
-    networks:
-      - default
-      - dnet
-    labels:
-      glance.hide: false
-      glance.id: jackett
-      glance.name: Jackett
-      glance.icon: si:jackett
-      glance.url: https://jackett.henrique.pw
-      glance.description: Indexer manager
-    environment: *env
-    volumes:
-      - ${APPS_DIR}/jackett/config:/config
-
   nzbget:
     image: lscr.io/linuxserver/nzbget:latest
     container_name: nzbget
