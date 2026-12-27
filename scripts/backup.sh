@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: backup.sh [dumps|sqlite|apps|photos ...] (default: all, then prune)
+# Usage: backup.sh [dumps|sqlite|apps|nextcloud|photos ...] (default: all, then prune)
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,6 +26,7 @@ dumps() {
 }
 
 # Opening a live WAL database from macOS bypasses the VM's locks, so stop the writers instead.
+# shellcheck disable=SC2086 # one container name per word
 sqlite() {
   running=$(docker ps --format '{{.Names}}' | grep -xE "$(IFS='|'; echo "${SQLITE_APPS[*]}")")
   trap 'docker start $running >/dev/null' EXIT
@@ -38,8 +39,13 @@ sqlite() {
 # Raw database folders are covered by the dumps.
 apps() {
   local skip=(immich xcode android llm tdarr tdarr-node cloudreve nginx-proxy-manager adguard logs
-    "${SQLITE_APPS[@]}" '*/postgres' nextcloud/db jellyfin/cache heaper/thumbnails)
+    "${SQLITE_APPS[@]}" '*/postgres' nextcloud jellyfin/cache heaper/thumbnails)
   restic backup -q "${skip[@]/#/--exclude=$APPS/}" "$APPS" .env || failed=1
+}
+
+# Only each profile's files: trash, versions and previews live in sibling folders.
+nextcloud() {
+  restic backup -q "$APPS"/nextcloud/html/data/*/files || failed=1
 }
 
 photos() {
@@ -48,9 +54,9 @@ photos() {
 }
 
 if [ $# -gt 0 ]; then
-  for part in "$@"; do "$part"; done
+  for part in "$@"; do "$part" || failed=1; done
 else
-  dumps; sqlite; apps; photos
+  dumps; sqlite; apps; nextcloud; photos
   restic forget -q --keep-daily 7 --keep-weekly 4 --prune || failed=1
 fi
 
