@@ -1,0 +1,34 @@
+name: matrix
+
+networks:
+  dnet:
+    external: true
+
+services:
+  matrix:
+    image: ghcr.io/matrix-construct/tuwunel:v2.1.1
+    container_name: matrix
+    restart: unless-stopped
+    # Killing it during a post-upgrade migration corrupts the database.
+    stop_grace_period: 30m
+    networks:
+      - dnet
+    environment:
+      # Part of every user and room ID: changing it requires wiping the database.
+      TUWUNEL_SERVER_NAME: chat.henrique.pw
+      TUWUNEL_ADDRESS: 0.0.0.0
+      TUWUNEL_IP_SOURCE: x_real_ip
+      TUWUNEL_ALLOW_REGISTRATION: "true"
+      TUWUNEL_REGISTRATION_TOKEN: ${MATRIX_REGISTRATION_TOKEN:?}
+      TUWUNEL_WELL_KNOWN__CLIENT: https://chat.henrique.pw
+      # Without this, federation falls back to port 8448, which nginx does not expose.
+      TUWUNEL_WELL_KNOWN__SERVER: chat.henrique.pw:443
+    volumes:
+      - ${APPS_DIR}/matrix:/var/lib/tuwunel
+    labels:
+      glance.hide: false
+      glance.id: matrix
+      glance.name: Matrix
+      glance.icon: si:matrix
+      glance.url: https://chat.henrique.pw
+      glance.description: Chat server
