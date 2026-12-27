@@ -61,6 +61,7 @@ services:
       - postgres
     environment:
       WEBAPP_CONTEXT: ROOT
+      JAVA_OPTS: -Xmx128m
       GUACD_HOSTNAME: guacd
       POSTGRESQL_HOSTNAME: postgres
       POSTGRESQL_DATABASE: ${GUACAMOLE_DB_NAME:-guacamole}
