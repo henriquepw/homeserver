@@ -7,13 +7,11 @@ networks:
 services:
   homeassistant:
     container_name: homeassistant
-    image: ghcr.io/home-assistant/home-assistant:stable
+    image: ghcr.io/home-assistant/home-assistant:2026.12
     restart: unless-stopped
     networks:
       - default
       - dnet
-    ports:
-      - "8123:8123"
     environment:
       - TZ=${TZ}
     volumes:

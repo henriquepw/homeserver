@@ -40,7 +40,7 @@ services:
 
   nextcloud:
     container_name: nextcloud
-    image: nextcloud:apache
+    image: nextcloud:35-apache
     restart: unless-stopped
     networks:
       - default
@@ -48,8 +48,6 @@ services:
     depends_on:
       - db
       - redis
-    env_file:
-      - ../../.env
     environment:
       TZ: ${TZ}
       MYSQL_HOST: db
@@ -94,7 +92,7 @@ services:
 
   cron:
     container_name: nextcloud-cron
-    image: nextcloud:apache
+    image: nextcloud:35-apache
     restart: unless-stopped
     networks:
       - default
@@ -109,8 +107,6 @@ services:
       - redis
       - nextcloud
     entrypoint: /cron.sh
-    env_file:
-      - ../../.env
     environment:
       TZ: ${TZ}
       MYSQL_HOST: db

@@ -13,8 +13,12 @@ services:
       - dnet
     volumes:
       - ${APPS_DIR}/prata:/data
-    env_file:
-      - ../../.env
+    environment:
+      - PRATA_ENCRYPTION_KEY=${PRATA_ENCRYPTION_KEY}
+      - PRATA_DB_PATH=${PRATA_DB_PATH}
+      - PRATA_ALLOW_SIGNUP=${PRATA_ALLOW_SIGNUP}
+      - PRATA_PLUGGY_URL=${PRATA_PLUGGY_URL}
+      - PRATA_PLUGGY_WH_SECRET=${PRATA_PLUGGY_WH_SECRET}
     labels:
       glance.hide: false
       glance.id: prata

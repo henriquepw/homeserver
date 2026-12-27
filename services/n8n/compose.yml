@@ -26,15 +26,13 @@ services:
 
   n8n:
     container_name: n8n
-    image: docker.n8n.io/n8nio/n8n:latest
+    image: docker.n8n.io/n8nio/n8n:3.7.6
     restart: unless-stopped
     networks:
       - default
       - dnet
     depends_on:
       - postgres
-    env_file:
-      - ../../.env
     environment:
       TZ: ${TZ}
       GENERIC_TIMEZONE: ${TZ}
