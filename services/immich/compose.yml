@@ -14,6 +14,7 @@ services:
       - dnet
     volumes:
       - ${IMMICH_UPLOAD_LOCATION}:/usr/src/app/upload
+      - server-cache:/cache
       - /etc/localtime:/etc/localtime:ro
     depends_on:
       - redis
@@ -91,3 +92,4 @@ services:
 volumes:
   postgres:
   model-cache:
+  server-cache:
