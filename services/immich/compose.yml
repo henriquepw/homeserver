@@ -71,7 +71,7 @@ services:
 
   database:
     container_name: postgres
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     environment:
       POSTGRES_PASSWORD: ${IMMICH_DB_PASSWORD}
       POSTGRES_USER: ${IMMICH_DB_USERNAME}
@@ -79,7 +79,9 @@ services:
       POSTGRES_INITDB_ARGS: "--data-checksums"
       # DB_STORAGE_TYPE: 'HDD' # Uncomment var if your database isn't stored on SSDs
     volumes:
-      - ${IMMICH_DB_DATA_LOCATION}:/var/lib/postgresql/data
+      # Named volume: the image refuses to run on a macOS folder.
+      - postgres:/var/lib/postgresql/data
+    shm_size: 128mb
     restart: always
     labels:
       glance.hide: false
@@ -87,4 +89,5 @@ services:
       glance.name: DB
 
 volumes:
+  postgres:
   model-cache:
