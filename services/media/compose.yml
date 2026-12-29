@@ -31,6 +31,7 @@ services:
     volumes:
       - ${APPS_DIR}/qbittorrent/config:/config
       - ${MEDIA_DIR}:/data
+      - ${CACHE_DIR}/downloads:/downloads
     ports:
       # Stays published: torrenting port, must be reachable directly.
       - "62609:62609"
@@ -98,6 +99,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - ${APPS_DIR}/radarr/config:/config
       - ${MEDIA_DIR}:/data
+      - ${CACHE_DIR}/downloads:/downloads
 
   sonarr:
     container_name: sonarr
@@ -120,6 +122,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - ${APPS_DIR}/sonarr/config:/config
       - ${MEDIA_DIR}:/data
+      - ${CACHE_DIR}/downloads:/downloads
 
   lidarr:
     container_name: lidarr
@@ -139,6 +142,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - ${APPS_DIR}/lidarr:/config
       - ${MEDIA_DIR}:/data
+      - ${CACHE_DIR}/downloads:/downloads
     environment: *env
 
   bazarr:
@@ -225,10 +229,11 @@ services:
       - ${APPS_DIR}/fileflows/data:/app/Data
       - ${APPS_DIR}/fileflows/logs:/app/Logs
       - ${APPS_DIR}/fileflows/temp:/temp
-      # Same host path as the native macOS node, so no per-node path mapping.
+      # Same host paths as the native macOS agent, so no per-agent path mapping.
       - ${MEDIA_DIR}:${MEDIA_DIR}
+      - ${CACHE_DIR}/downloads:${CACHE_DIR}/downloads
     ports:
-      # Stays published despite having a domain: the native macOS node registers
+      # Stays published despite having a domain: the native macOS agent registers
       # at http://127.0.0.1:9960 (see FF_SERVER_URL in the Makefile).
       - "9960:5000"
     labels:

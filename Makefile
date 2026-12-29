@@ -108,68 +108,56 @@ certs-info:
 	@openssl x509 -in "$(APPS_DIR)/nginx/certs/fullchain.pem" \
 		-noout -subject -ext subjectAltName -dates
 
-# --- FileFlows native node (macOS, VideoToolbox HW encode) ---
-# The FileFlows *server* runs in Docker (services/media). This node runs natively
+# --- FileFlows native agent (macOS, VideoToolbox HW encode) ---
+# The FileFlows *server* runs in Docker (services/media). This agent runs natively
 # on macOS so it can use VideoToolbox hardware encoding, which Docker/Linux can't
-# reach. It's installed from the official Homebrew tap, which pulls in dotnet@10 and
-# registers a launchd service via `brew services` (runs as your user, RunAtLoad +
-# KeepAlive). The container mounts media at the same host path (${MEDIA_DIR}:${MEDIA_DIR}),
-# so node and server see identical paths and no per-node path mapping is needed.
-FF_NODE_NAME    ?= mac-m4-hw
+# reach. The container mounts media at the same host paths, so agent and server see
+# identical paths and need no path mapping. Agent and server versions must match.
 FF_SERVER_URL   ?= http://127.0.0.1:9960
-FF_NODE_BASE    ?= $(HOME)/Library/Application Support/FileFlowsNode
-FF_NODE_CONFIG   = $(FF_NODE_BASE)/Data/node.config
+FF_AGENT_BASE   ?= $(HOME)/Library/Application Support/FileFlowsAgent
+FF_AGENT_CONFIG  = $(FF_AGENT_BASE)/Data/agent.config
 
-.PHONY: fileflows-node-install
-fileflows-node-install:
-	@echo ">>> Tapping fileflows/tap and installing fileflows-node (+ dotnet@10)"
-	@brew tap fileflows/tap
-	@brew install fileflows-node
-	@$(MAKE) fileflows-node-configure
-	@echo ">>> Done. Start with: make fileflows-node-up"
+.PHONY: fileflows-agent-install
+fileflows-agent-install:
+	@brew install fileflows/tap/fileflows-agent
+	@$(MAKE) fileflows-agent-configure
+	@echo ">>> Done. Start with: make fileflows-agent-up"
 
-# Writes node.config non-interactively (same JSON the `fileflows-node --configure`
-# prompt produces). HostName is the node name shown in the FileFlows UI.
-.PHONY: fileflows-node-configure
-fileflows-node-configure:
-	@mkdir -p "$(FF_NODE_BASE)/Data"
-	@echo ">>> Writing $(FF_NODE_CONFIG) (server $(FF_SERVER_URL), node $(FF_NODE_NAME))"
-	@printf '%s\n' \
-		'{' \
-		'  "ServerUrl": "$(FF_SERVER_URL)",' \
-		'  "AccessToken": "",' \
-		'  "HostName": "$(FF_NODE_NAME)"' \
-		'}' > "$(FF_NODE_CONFIG)"
+.PHONY: fileflows-agent-configure
+fileflows-agent-configure:
+	@mkdir -p "$(FF_AGENT_BASE)/Data"
+	@echo ">>> Writing $(FF_AGENT_CONFIG) (server $(FF_SERVER_URL))"
+	@umask 077; printf '{"ServerUrl": "%s", "AccessToken": "%s", "HostName": "%s"}\n' \
+		"$(FF_SERVER_URL)" "$(call env-var,FF_ACCESS_TOKEN)" "$$(hostname)" > "$(FF_AGENT_CONFIG)"
 
 # IMPORTANT (macOS): a launchd agent is denied access to external volumes by default,
-# so if media lives on an external volume (e.g. /Volumes/server) the node will fail to
+# so if media lives on an external volume (e.g. /Volumes/server) the agent will fail to
 # read files until you grant Full Disk Access to the dotnet runtime it runs:
 # System Settings > Privacy & Security > Full Disk Access > add
-# /opt/homebrew/opt/dotnet@10/bin/dotnet (or run `fileflows-node` from Terminal, which
+# /opt/homebrew/opt/dotnet@10/libexec/dotnet (or run `fileflows-agent` from Terminal, which
 # inherits Terminal's granted access, to test first).
-.PHONY: fileflows-node-up
-fileflows-node-up:
-	@echo ">>> Starting fileflows-node service -> $(FF_SERVER_URL)"
-	@brew services start fileflows-node
+.PHONY: fileflows-agent-up
+fileflows-agent-up:
+	@brew services start fileflows/tap/fileflows-agent
 
-.PHONY: fileflows-node-down
-fileflows-node-down:
-	@brew services stop fileflows-node
+.PHONY: fileflows-agent-down
+fileflows-agent-down:
+	@brew services stop fileflows/tap/fileflows-agent
 
-.PHONY: fileflows-node-restart
-fileflows-node-restart:
-	@brew services restart fileflows-node
+.PHONY: fileflows-agent-restart
+fileflows-agent-restart:
+	@brew services restart fileflows/tap/fileflows-agent
 
-.PHONY: fileflows-node-status
-fileflows-node-status:
-	@brew services info fileflows-node
+.PHONY: fileflows-agent-status
+fileflows-agent-status:
+	@brew services info fileflows/tap/fileflows-agent
 
-.PHONY: fileflows-node-logs
-fileflows-node-logs:
-	@tail -f "$(FF_NODE_BASE)/Logs/"*.log 2>/dev/null || echo ">>> No logs yet at $(FF_NODE_BASE)/Logs"
+.PHONY: fileflows-agent-logs
+fileflows-agent-logs:
+	@tail -f "$(FF_AGENT_BASE)/Logs/"*.log 2>/dev/null || echo ">>> No logs yet at $(FF_AGENT_BASE)/Logs"
 
-.PHONY: fileflows-node-uninstall
-fileflows-node-uninstall:
-	@brew services stop fileflows-node 2>/dev/null || true
-	@brew uninstall fileflows-node 2>/dev/null || true
-	@echo ">>> fileflows-node removed. Data kept at $(FF_NODE_BASE) (delete manually if desired)."
+.PHONY: fileflows-agent-uninstall
+fileflows-agent-uninstall:
+	@brew services stop fileflows/tap/fileflows-agent 2>/dev/null || true
+	@brew uninstall fileflows-agent 2>/dev/null || true
+	@echo ">>> fileflows-agent removed. Data kept at $(FF_AGENT_BASE) (delete manually if desired)."

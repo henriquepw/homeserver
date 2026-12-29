@@ -25,7 +25,7 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ${APPS_DIR}/frigate/config:/config
-      - ${MEDIA_DIR_2}/frigate:/media/frigate
+      - ${CACHE_DIR}/frigate:/media/frigate
       - type: tmpfs
         target: /tmp/cache
         tmpfs:
